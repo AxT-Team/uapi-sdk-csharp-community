@@ -18,16 +18,19 @@ namespace UAPI
         /// <param name="include_nearby">是否返回前后最近节日，仅 date 模式生效，默认 false。month/year 模式会忽略此参数</param>
         /// <param name="nearby_limit">返回最近节日数量限制，默认 7，最大 30。仅 date 模式 + include_nearby=true 生效</param>
         /// <param name="Authentication">API Token</param>
+        /// <param name="region">地区筛选，可选 CN / HK</param>
         /// <returns><see cref="HolidayCalendarType"/> 对象</returns>
         public static async Task<HolidayCalendarType> GetHolidayCalendar(string date = "", string month = "",
             string year = "", string timezone = "Asia/Shanghai", string HolidayType = "all",
             bool include_nearby = false,
-            int nearby_limit = 7, string Authentication = "")
+            int nearby_limit = 7, string Authentication = "", string region = "")
         {
+            var url =
+                $"{Interface._UAPI_Request_Url}misc/holiday-calendar?date={date}&month={month}&year={year}&timezone={timezone}&holiday_type={HolidayType}&include_nearby={include_nearby}&nearby_limit={nearby_limit}";
+            if (!string.IsNullOrWhiteSpace(region))
+                url += $"&region={System.Uri.EscapeDataString(region)}";
             var (result, statuscode) =
-                await Interface.GetResult<HolidayCalendarType>(
-                    $"{Interface._UAPI_Request_Url}misc/holiday-calendar&date={date}&month={month}&year={year}&timezone={timezone}&holiday_type={HolidayType}&include_nearby={include_nearby}&nearby_limit={nearby_limit}",
-                    Authentication);
+                await Interface.GetResult<HolidayCalendarType>(url, Authentication);
             var list = Interface.IsGetSuccessful(result, "", statuscode, new General.UAPIUnknowException(),
                 "GetHolidayCalendar()", Core._UAPI_Unknown_Exception);
             if (!list.IsRequestSuccessfully)

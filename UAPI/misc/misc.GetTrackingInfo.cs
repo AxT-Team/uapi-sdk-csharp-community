@@ -14,13 +14,19 @@ namespace UAPI
         /// <param name="carrier_code">快递公司编码(可选)。不填写时系统会自动识别，填写后可加快查询速度。</param>
         /// <param name="phone">收件人手机尾号，4位数字(可选)。部分快递公司需要验证手机尾号才能查询详细物流信息。</param>
         /// <param name="Authentication">API Token</param>
+        /// <param name="refresh">是否跳过缓存强制刷新实时物流信息</param>
         /// <returns><see cref="TrackingInfoType"/> 对象</returns>
         public static async Task<TrackingInfoType> GetTrackingInfo(string tracking_number, string carrier_code = "",
-            string phone = "", string Authentication = "")
+            string phone = "", string Authentication = "", bool refresh = false)
         {
-            var (result, statusCode) = await Interface.GetResult<TrackingInfoType>(
-                $"{Interface._UAPI_Request_Url}misc/tracking/query?tracking_number={tracking_number}" +
-                carrier_code, Authentication);
+            var url = $"{Interface._UAPI_Request_Url}misc/tracking/query?tracking_number={System.Uri.EscapeDataString(tracking_number ?? "")}";
+            if (!string.IsNullOrWhiteSpace(carrier_code))
+                url += $"&carrier_code={System.Uri.EscapeDataString(carrier_code)}";
+            if (!string.IsNullOrWhiteSpace(phone))
+                url += $"&phone={System.Uri.EscapeDataString(phone)}";
+            if (refresh)
+                url += "&refresh=true";
+            var (result, statusCode) = await Interface.GetResult<TrackingInfoType>(url, Authentication);
             var list = Interface.IsGetSuccessful(result, "tracking_number", statusCode,
                 new General.UAPIUnknowException(), "GetTrackingInfo",
                 Core._UAPI_Unknown_Exception);

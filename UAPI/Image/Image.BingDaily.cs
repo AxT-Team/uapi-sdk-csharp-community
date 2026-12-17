@@ -12,10 +12,14 @@ namespace UAPI
         #region BingDaily MetaJsonData
 
         private static async Task<BingDailyType> GetBingDailyMetaJsonData(string date, bool random = false,
-            BingDailyType.Resolutions resolution = BingDailyType.Resolutions._4K, string Authentication = "")
+            BingDailyType.Resolutions resolution = BingDailyType.Resolutions._4K, string Authentication = "",
+            string market = "")
         {
+            var url = $"{_UAPI_Request_Url}image/bing-daily?date={date}&random={random}&resolution={resolution.ToString().Remove(0, 1)}&format=json";
+            if (!string.IsNullOrWhiteSpace(market))
+                url += $"&market={System.Uri.EscapeDataString(market)}";
             var (result, statuscode) = await GetResult<BingDailyType>(
-                $"{_UAPI_Request_Url}image/bing-daily?date={date}&random={random}&resolution={resolution.ToString().Remove(0, 1)}&format=json",
+                url,
                 SendRequestType.GET, "", "application/json", Authentication);
             var list = IsGetSuccessful(result, "", statuscode, new General.UAPIUnknowException(), "Image.GetBingDaily");
             if (!list.IsRequestSuccessfully)
@@ -29,11 +33,12 @@ namespace UAPI
         /// <param name="date">指定获取日期的当天壁纸, 为空则返回今天的壁纸</param>
         /// <param name="resolutions">指定返回图像的分辨率, 默认4K, 可选 1080P</param>
         /// <param name="Authentication">API Token Key</param>
+        /// <param name="market">地区市场代码，例如 zh-CN、en-US</param>
         /// <returns><see cref="BingDailyType"/>对象</returns>
         public static async Task<BingDailyType> GetBingDailyMetaJsonData(string date,
             BingDailyType.Resolutions resolutions = BingDailyType.Resolutions._4K,
-            string Authentication = "")
-            => await GetBingDailyMetaJsonData(date, false, resolutions, Authentication);
+            string Authentication = "", string market = "")
+            => await GetBingDailyMetaJsonData(date, false, resolutions, Authentication, market);
 
         /// <summary>
         /// 获取必应每日壁纸
@@ -41,10 +46,12 @@ namespace UAPI
         /// <param name="random">指定是否每次请求随机返回一张历史壁纸。false则默认返回今天的壁纸</param>
         /// <param name="resolutions">指定返回图像的分辨率, 默认4K, 可选 1080P</param>
         /// <param name="Authentication">API Token Key</param>
+        /// <param name="market">地区市场代码，例如 zh-CN、en-US</param>
         /// <returns><see cref="BingDailyType"/>对象</returns>
         public static async Task<BingDailyType> GetBingDailyMetaJsonData(bool random = false,
-            BingDailyType.Resolutions resolutions = BingDailyType.Resolutions._4K, string Authentication = "")
-            => await GetBingDailyMetaJsonData("", random, resolutions, Authentication);
+            BingDailyType.Resolutions resolutions = BingDailyType.Resolutions._4K, string Authentication = "",
+            string market = "")
+            => await GetBingDailyMetaJsonData("", random, resolutions, Authentication, market);
 
         #endregion
 
@@ -52,10 +59,14 @@ namespace UAPI
 
         private static async Task<byte[]> GetBingDailyImage(string date, bool random = false,
             BingDailyType.Resolutions resolution = BingDailyType.Resolutions._4K,
-            BingDailyType.Format _format = BingDailyType.Format.image, string Authentication = "")
+            BingDailyType.Format _format = BingDailyType.Format.image, string Authentication = "",
+            string market = "")
         {
+            var url = $"{_UAPI_Request_Url}image/bing-daily?date={date}&random={random}&resolution={resolution.ToString().Remove(0, 1)}&format={_format.ToString()}";
+            if (!string.IsNullOrWhiteSpace(market))
+                url += $"&market={System.Uri.EscapeDataString(market)}";
             var (result, statuscode) = await GetResult<BodyResult<byte[]>>(
-                $"{_UAPI_Request_Url}image/bing-daily?date={date}&random={random}&resolution={resolution.ToString().Remove(0, 1)}&format={_format.ToString()}",
+                url,
                 SendRequestType.GET, "", "application/json", Authentication);
             var list = IsGetBytesSuccessful(result, "date", statuscode,
                 new General.UAPIUnknowException(), "Image.GetBingDailyImage");
@@ -71,12 +82,13 @@ namespace UAPI
         /// <param name="resolutions">指定返回图像的分辨率, 默认4K, 可选 1080P</param>
         /// <param name="_format">指定返回的格式, 默认二进制byte[], 可选302重定向后的图片URL的二进制byte[]</param>
         /// <param name="Authentication">API Token Key</param>
+        /// <param name="market">地区市场代码，例如 zh-CN、en-US</param>
         /// <returns><see cref="BingDailyType"/>对象</returns>
         public static async Task<byte[]> GetBingDailyImage(string date,
             BingDailyType.Resolutions resolutions = BingDailyType.Resolutions._4K,
             BingDailyType.Format _format = BingDailyType.Format.image,
-            string Authentication = "")
-            => await GetBingDailyImage(date, false, resolutions, _format, Authentication);
+            string Authentication = "", string market = "")
+            => await GetBingDailyImage(date, false, resolutions, _format, Authentication, market);
 
         /// <summary>
         /// 获取必应每日壁纸
@@ -85,11 +97,13 @@ namespace UAPI
         /// <param name="resolutions">指定返回图像的分辨率, 默认4K, 可选 1080P</param>
         /// <param name="_format">指定返回的格式, 默认二进制byte[], 可选302重定向后的图片URL的二进制byte[]</param>
         /// <param name="Authentication">API Token Key</param>
+        /// <param name="market">地区市场代码，例如 zh-CN、en-US</param>
         /// <returns><see cref="BingDailyType"/>对象</returns>
         public static async Task<byte[]> GetBingDailyImage(bool random = false,
             BingDailyType.Resolutions resolutions = BingDailyType.Resolutions._4K,
-            BingDailyType.Format _format = BingDailyType.Format.image, string Authentication = "")
-            => await GetBingDailyImage("", random, resolutions, _format, Authentication);
+            BingDailyType.Format _format = BingDailyType.Format.image, string Authentication = "",
+            string market = "")
+            => await GetBingDailyImage("", random, resolutions, _format, Authentication, market);
 
         #endregion
 

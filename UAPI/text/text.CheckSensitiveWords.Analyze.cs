@@ -29,6 +29,26 @@ namespace UAPI
                     LogLibraries.WriteLog.Error($"请求错误, 请重试!\n\t返回值: {list.StatusCode}\n\t错误信息: {list.FailedReason}");
                 return list.FailedException != null ? throw list.FailedException : result;
             }
+
+            /// <summary>
+            /// 分析审查单个敏感词并返回对象（对应后端 keyword 单字段兼容参数）
+            /// </summary>
+            /// <param name="keyword">要分析的单个敏感词</param>
+            /// <param name="AuthenticationAPITokenKey">API Token Key</param>
+            /// <returns><see cref="SensitiveAnalyzeType"/> 对象</returns>
+            /// <exception cref="General.UAPIUnknowException">未知的异常</exception>
+            public static async Task<SensitiveAnalyzeType> Analyze(string keyword, string AuthenticationAPITokenKey = "")
+            {
+                var (result, statuscode) = await Interface.GetResult<SensitiveAnalyzeType>(
+                    $"{Interface._UAPI_Request_Url}sensitive-word/analyze", Interface.SendRequestType.POST,
+                    JsonConvert.SerializeObject(new { keyword }), "application/json",
+                    AuthenticationAPITokenKey);
+                var list = Interface.IsGetSuccessful(result, "keyword", statuscode, new General.UAPIUnknowException(),
+                    "SensitiveWords.Analyze");
+                if (!list.IsRequestSuccessfully)
+                    LogLibraries.WriteLog.Error($"请求错误, 请重试!\n\t返回值: {list.StatusCode}\n\t错误信息: {list.FailedReason}");
+                return list.FailedException != null ? throw list.FailedException : result;
+            }
         }
     }
 }

@@ -9,7 +9,7 @@ namespace UAPI
     /// <summary>
     /// 
     /// </summary>
-    public class Saying
+    public partial class Saying
     {
         /// <summary>
         /// 获取随心一言
